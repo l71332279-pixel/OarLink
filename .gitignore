@@ -1,0 +1,20 @@
+# Build outputs & packages
+macos/build/
+macos/bin/
+windows/bin/
+dist/
+*.app/
+*.zip
+*.dmg
+*.iconset/
+
+# Local secrets & runtime state
+config.json
+*.dpapi
+dns-backup.json
+session.info
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
