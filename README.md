@@ -4,7 +4,7 @@
   <img src="assets/AppIconPreview.png" width="108" alt="OarLink icon" />
 </p>
 
-轻量、现代、原生体验的 **H3C SSL VPN** 桌面客户端壳子（当前版本 **`v1.1.4`**，支持 **macOS Apple Silicon** 与 **Windows x64**），基于开源内核 [VocabVictor/inode-cli](https://github.com/VocabVictor/inode-cli)（MIT）。
+轻量、现代、原生体验的 **H3C SSL VPN** 桌面客户端壳子（当前版本 **`v1.1.5`**，支持 **macOS Apple Silicon** 与 **Windows x64**），基于开源内核 [VocabVictor/inode-cli](https://github.com/VocabVictor/inode-cli)（MIT）。
 
 - **零额外依赖**：macOS 原生 SwiftUI 菜单栏（`arm64`，无 Rosetta 2）；Windows 基于系统自带 PowerShell 5.1 + WPF（无需安装 Python / .NET 运行库）。
 - **一键连断**：大号圆形状态按钮、连接中可点击取消、菜单栏/托盘状态指示、断开自动回收路由并还原 DNS。
@@ -18,13 +18,13 @@
 ## 适用范围
 
 - 仅支持标准 **H3C SSL VPN 账号密码登录**（不含 802.1X、EAD 终端准入、短信/动态口令、客户端证书及图形验证码 UI）。
-- **macOS**：Apple Silicon（M1–M4），macOS 14+。
+- **macOS**：Apple Silicon（M1–M5），macOS 14+。
 - **Windows**：Windows 10 / 11（64 位 x64）。
 
 ## 下载即用（Releases）
 
 可直接从本仓库 **Releases** 页面下载对应平台的通用预编译包（附 `SHA256SUMS.txt`）：
-- `OarLink_v1.1.4_macOS_arm64.zip`
+- `OarLink_v1.1.5_macOS_arm64.zip`
 - `OarLink_v1.1.4_Windows_x64.zip`
 
 ## macOS 从源码构建与使用
