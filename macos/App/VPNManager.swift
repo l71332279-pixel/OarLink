@@ -568,19 +568,26 @@ final class VPNManager: ObservableObject {
         try? stdinPipe.fileHandleForWriting.close()
 
         let readHandle = outputPipe.fileHandleForReading
-        // Single serial byte-buffered reader: preserves multi-byte Chinese UTF-8 across pipe chunks,
-        // prevents readabilityHandler/terminationHandler FD close races, and guarantees FIFO delivery on main.
+        let readFD = readHandle.fileDescriptor
+        // Single serial POSIX read() loop: returns immediately when ANY bytes arrive (unlike
+        // NSFileHandle.read(upToCount:), which blocks until the full 4096-byte buffer fills or EOF),
+        // preserves multi-byte Chinese UTF-8 across chunks, and guarantees FIFO delivery on main.
         DispatchQueue(label: "com.oarlink.tunnel-io", qos: .userInitiated).async { [weak self] in
             var buffer = Data()
+            var rawBuf = [UInt8](repeating: 0, count: 4096)
             while true {
-                let chunk: Data?
-                do {
-                    chunk = try readHandle.read(upToCount: 4096)
-                } catch {
-                    chunk = nil
+                let n = rawBuf.withUnsafeMutableBytes { ptr -> Int in
+                    guard let base = ptr.baseAddress else { return -1 }
+                    return Darwin.read(readFD, base, ptr.count)
                 }
-                guard let chunk, !chunk.isEmpty else { break }
-                buffer.append(chunk)
+                if n < 0 {
+                    if errno == EINTR { continue }
+                    break
+                }
+                if n == 0 {
+                    break
+                }
+                buffer.append(contentsOf: rawBuf[0..<n])
 
                 var lines: [String] = []
                 while let nl = buffer.firstIndex(of: 0x0A) {

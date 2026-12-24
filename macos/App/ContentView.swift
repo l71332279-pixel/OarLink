@@ -17,6 +17,29 @@ private enum Theme {
     static let textMuted = Color(red: 0.42, green: 0.48, blue: 0.58)
 }
 
+private struct AmberSpinner: View {
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
+            let angle = (context.date.timeIntervalSinceReferenceDate * 360.0)
+                .truncatingRemainder(dividingBy: 360.0)
+            ZStack {
+                Circle()
+                    .stroke(Theme.brandOrange.opacity(0.22), lineWidth: 3)
+                    .frame(width: 28, height: 28)
+                Circle()
+                    .trim(from: 0.0, to: 0.30)
+                    .stroke(
+                        Theme.brandAmber,
+                        style: StrokeStyle(lineWidth: 3, lineCap: .round)
+                    )
+                    .frame(width: 28, height: 28)
+                    .rotationEffect(.degrees(angle))
+            }
+        }
+        .frame(height: 30)
+    }
+}
+
 private let brandIconImage: NSImage? = {
     if let url = Bundle.main.url(forResource: "BrandIcon", withExtension: "png") {
         return NSImage(contentsOf: url)
@@ -227,10 +250,7 @@ struct ContentView: View {
                             )
                         VStack(spacing: 5) {
                             if vpn.state.isBusy {
-                                ProgressView()
-                                    .controlSize(.regular)
-                                    .tint(Theme.brandAmber)
-                                    .frame(height: 30)
+                                AmberSpinner()
                             } else {
                                 Image(systemName: "power")
                                     .font(.system(size: 30, weight: .semibold))

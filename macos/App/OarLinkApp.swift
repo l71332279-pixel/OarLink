@@ -41,8 +41,38 @@ private enum MenuBarIconCache {
     }
 }
 
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private let hintKey = "didShowMenuBarHint_v1"
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        if !UserDefaults.standard.bool(forKey: hintKey) {
+            UserDefaults.standard.set(true, forKey: hintKey)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                self.showMenuBarHint()
+            }
+        }
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showMenuBarHint()
+        return true
+    }
+
+    private func showMenuBarHint() {
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.alertStyle = .informational
+        alert.messageText = "OarLink 已在菜单栏运行"
+        alert.informativeText = "请点击屏幕右上角菜单栏的「交叉船桨」图标打开连接面板。\n\n若使用刘海屏 MacBook 且未看到图标，可能是顶部菜单栏图标过多被刘海遮挡，暂时隐藏几个不常用图标即可显现。"
+        alert.addButton(withTitle: "知道了")
+        alert.runModal()
+    }
+}
+
 @main
 struct OarLinkApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var vpn = VPNManager()
 
     var body: some Scene {
